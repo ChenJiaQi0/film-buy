@@ -18,6 +18,12 @@
     </properties>
 
     <dependencies>
+        <!-- minio依赖-->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+        </dependency>
+        
         <!-- OpenFeign 组件 -->
         <dependency>
             <groupId>org.springframework.cloud</groupId>

@@ -44,6 +44,7 @@
 							</swiper-item>
 						</swiper>
 					</view>
+					
 					<view class="flex flex-wrap diygw-col-24 flex-direction-column flex-clz">
 						<view class="flex diygw-col-24 list-clz">
 							<view class="diygw-list" v-if="hotFilms.length > 0">

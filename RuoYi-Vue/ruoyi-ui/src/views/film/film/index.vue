@@ -152,7 +152,26 @@
     <el-dialog :title="title" :visible.sync="open" width="500px" append-to-body>
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="照片" prop="img">
-          <el-input v-model="form.img" placeholder="请输入照片" />
+          <!-- <el-input v-model="form.img" placeholder="请输入照片" /> -->
+          <el-upload
+            action="http://localhost:8080/minio/uploadImg"
+            list-type="picture-card"
+            :auto-upload="true"
+            :multiple="false"
+            :limit="1"
+            :on-success="imgUpload"
+            :file-list="fileList"
+            :on-exceed="overExceed"
+            ref="upload"
+            >
+              <i slot="default" class="el-icon-plus"></i>
+              <div slot="form" slot-scope="{form}">
+                <img
+                  class="el-upload-list__item-thumbnail"
+                  :src="form.img" alt=""
+                >
+              </div>
+          </el-upload>
         </el-form-item>
         <el-form-item label="影片中文名" prop="name">
           <el-input v-model="form.name" placeholder="请输入影片中文名" />
@@ -208,11 +227,14 @@
 
 <script>
 import { listFilm, getFilm, delFilm, addFilm, updateFilm } from "@/api/film/film";
+import minioUrl from '@/minioConfig.js'
+import { delImg } from '@/api/minio/minio'
 
 export default {
   name: "Film",
   data() {
     return {
+      fileList: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -262,10 +284,18 @@ export default {
     this.getList();
   },
   methods: {
+    // 文件超出个数限制时的钩子
+    overExceed(files, fileList) {
+      this.$modal.msgSuccess('文件超出个数，只能上传一张图片');
+    },
+    imgUpload(response) {
+      this.form.img = minioUrl + response.msg;
+    },
     /** 查询film列表 */
     getList() {
       this.loading = true;
       listFilm(this.queryParams).then(response => {
+        console.log(response.rows);
         this.filmList = response.rows;
         this.total = response.total;
         this.loading = false;
@@ -273,8 +303,13 @@ export default {
     },
     // 取消按钮
     cancel() {
+      // if (this.form.img) {
+      //   console.log(this.form.img);
+      //   delImg(this.form.img);
+      // }
       this.open = false;
       this.reset();
+      this.fileList = []
     },
     // 表单重置
     reset() {
@@ -321,6 +356,7 @@ export default {
       this.reset();
       this.open = true;
       this.title = "添加film";
+      this.fileList = [];
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -330,11 +366,17 @@ export default {
         this.form = response.data;
         this.open = true;
         this.title = "修改film";
+        this.fileList = [];
+        this.fileList.push({
+          "name": "pic.img",
+          "url": this.form.img
+        });
       });
     },
     /** 提交按钮 */
     submitForm() {
       this.$refs["form"].validate(valid => {
+        this.$refs.upload.submit();
         if (valid) {
           if (this.form.id != null) {
             updateFilm(this.form).then(response => {
@@ -348,9 +390,11 @@ export default {
               this.open = false;
               this.getList();
             });
+            this.reset()
           }
         }
       });
+      this.fileList = []
     },
     /** 删除按钮操作 */
     handleDelete(row) {

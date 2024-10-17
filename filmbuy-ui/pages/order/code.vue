@@ -77,7 +77,7 @@
 			codeContent() {
 				// const codeContent = 'http://10.20.68.187:5173/#/pages/qrCode/qrcode?id=' + this.data.order.id;
 				// const codeContent = 'http://172.20.10.2:5173/#/pages/qrCode/qrcode?id=' + this.data.order.id;
-				const codeContent = 'http://192.168.29.38:5173/#/pages/qrCode/qrcode?id=' + this.data.order.id;
+				const codeContent = 'http://localhost:5173/#/pages/qrCode/qrcode?id=' + this.data.order.id;
 				const encodedCodeContent = encodeURIComponent(codeContent);
 				const qrCodeUrl = `http://localhost:8003/qrCode?codeContent=${encodedCodeContent}`;
 				console.log(qrCodeUrl);

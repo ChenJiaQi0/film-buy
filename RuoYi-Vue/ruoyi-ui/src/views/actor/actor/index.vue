@@ -122,7 +122,25 @@
           <el-input v-model="form.name" placeholder="请输入姓名" />
         </el-form-item>
         <el-form-item label="照片" prop="img">
-          <el-input v-model="form.img" placeholder="请输入照片" />
+          <!-- <el-input v-model="form.img" placeholder="请输入照片" /> -->
+          <el-upload
+            action="http://localhost:8080/minio/uploadImg"
+            list-type="picture-card"
+            :auto-upload="true"
+            :multiple="false"
+            :limit="1"
+            :on-success="imgUpload"
+            :file-list="fileList"
+            ref="upload"
+            >
+              <i slot="default" class="el-icon-plus"></i>
+              <div slot="form" slot-scope="{form}">
+                <img
+                  class="el-upload-list__item-thumbnail"
+                  :src="form.img" alt=""
+                >
+              </div>
+          </el-upload>
         </el-form-item>
         <el-form-item label="删除标识" prop="deleted">
           <el-input v-model="form.deleted" placeholder="请输入删除标识" />
@@ -138,11 +156,13 @@
 
 <script>
 import { listActor, getActor, delActor, addActor, updateActor } from "@/api/actor/actor";
+import minioUrl from '@/minioConfig.js';
 
 export default {
   name: "Actor",
   data() {
     return {
+      fileList: [],
       // 遮罩层
       loading: true,
       // 选中数组
@@ -180,6 +200,9 @@ export default {
     this.getList();
   },
   methods: {
+    imgUpload(response) {
+      this.form.img = minioUrl + response.msg;
+    },
     /** 查询actor列表 */
     getList() {
       this.loading = true;
@@ -257,6 +280,7 @@ export default {
           }
         }
       });
+      this.fileList = []
     },
     /** 删除按钮操作 */
     handleDelete(row) {

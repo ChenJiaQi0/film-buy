@@ -1,0 +1,5 @@
+minio:
+  access-key: YBIX3yeLonrkXKq7Ub5K
+  secret-key: jaUEwUq9jaiYpIXWMRo9YGbOWGXNuMUn0hf7pQiS
+  url: http://127.0.0.1:9000
+  bucket-name: film-buy
